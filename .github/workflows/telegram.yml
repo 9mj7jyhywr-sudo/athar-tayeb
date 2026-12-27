@@ -1,3 +1,4 @@
+
 name: Athar Tayeb Telegram Publisher
 
 on:
@@ -11,50 +12,60 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Publish to Telegram
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
           python - <<'PY'
-          import os, json, urllib.request
-          from datetime import datetime, timezone, timedelta
+          import os
+          import json
+          import urllib.request
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
 
-          posts = [
-              "قال تعالى: ﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾ [الشرح: 5-6]",
-              "قال رسول الله ﷺ: «إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى» متفق عليه.",
-              "اللهم إني أسألك الهدى والتقى والعفاف والغنى. رواه مسلم.",
-              "قال رسول الله ﷺ: «الكلمة الطيبة صدقة» متفق عليه.",
-              "قال تعالى: ﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ [الرعد: 28]",
-              "قال رسول الله ﷺ: «من كان يؤمن بالله واليوم الآخر فليقل خيرًا أو ليصمت» متفق عليه.",
-              "اللهم إني أسألك العفو والعافية في الدنيا والآخرة. رواه أبو داود وابن ماجه.",
-              "قال رسول الله ﷺ: «لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه» متفق عليه.",
-              "قال تعالى: ﴿وَقُلْ رَبِّ زِدْنِي عِلْمًا﴾ [طه: 114]",
-              "قال رسول الله ﷺ: «من دل على خير فله مثل أجر فاعله» رواه مسلم.",
-              "سبحان الله وبحمده، سبحان الله العظيم. متفق عليه.",
-              "قال تعالى: ﴿وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ﴾ [الطلاق: 3]"
-          ]
+          with open("content.json", encoding="utf-8") as f:
+              content = json.load(f)
 
-          now = datetime.now(timezone.utc) + timedelta(hours=3)
-          slot = {8: 0, 13: 1, 20: 2}.get(now.hour)
-          if slot is None:
-              slot = 0
+          posts = content["posts"]
+          if not posts:
+              raise Exception("No posts found")
+
+          now = datetime.now(ZoneInfo("Asia/Riyadh"))
+          slots = {8: 0, 13: 1, 20: 2}
+          slot = slots.get(now.hour, 0)
+
           index = (now.date().toordinal() * 3 + slot) % len(posts)
-          message = "🌿 أثر طيب\n\n" + posts[index]
+          post = posts[index]
+
+          message = (
+              "🌿 أثر طيب\n\n"
+              + post["text"]
+              + "\n\n📚 المصدر: "
+              + post["source"]
+          )
 
           token = os.environ["BOT_TOKEN"]
           url = f"https://api.telegram.org/bot{token}/sendMessage"
+
           data = json.dumps({
               "chat_id": "@AtharTayeb4",
               "text": message
-          }).encode()
+          }).encode("utf-8")
 
-          req = urllib.request.Request(
-              url, data=data,
+          request = urllib.request.Request(
+              url,
+              data=data,
               headers={"Content-Type": "application/json"}
           )
-          with urllib.request.urlopen(req) as response:
+
+          with urllib.request.urlopen(request) as response:
               result = json.loads(response.read())
-              if not result.get("ok"):
-                  raise Exception(result)
-              print("Message published successfully")
+
+          if not result.get("ok"):
+              raise Exception(result)
+
+          print("Message published successfully")
           PY
