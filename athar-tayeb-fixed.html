@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="أثر طيب - مكتبة إسلامية تضم القرآن الكريم والأحاديث الصحيحة والأذكار والأدعية.">
+<title>أثر طيب | مكتبة الخير</title>
+<style>
+:root{--green:#174b3b;--green2:#23634d;--gold:#c7b783;--cream:#f7f5ed;--ink:#26352e;--muted:#69756e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.9}
+header{background:var(--green);color:white;text-align:center;padding:38px 16px 30px}
+header h1{font-size:42px;margin:0}
+header p{color:#e7dfc5;margin:8px 0 0;font-size:18px}
+nav{background:var(--green2);display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px}
+nav button{background:transparent;border:0;color:white;font:inherit;padding:9px 13px;border-radius:9px;cursor:pointer}
+nav button.active,nav button:hover{background:#ffffff25}
+main{max-width:900px;margin:22px auto;padding:0 14px}
+.welcome,.panel,.item{background:white;border-radius:17px;padding:22px;margin-bottom:17px;box-shadow:0 3px 14px #183c2c0d}
+.welcome{background:#eae5d2;text-align:center;padding:28px 20px}
+h2{color:var(--green);margin-top:0}
+h3{color:var(--green);margin-bottom:5px}
+.sub{color:var(--muted);font-size:14px}
+input,select{font:inherit;padding:12px;border:1px solid #d6ddd7;border-radius:10px;background:#fff;width:100%;margin:8px 0}
+button.action{background:var(--green2);color:white;border:0;border-radius:10px;padding:10px 15px;font:inherit;cursor:pointer}
+.verse{font-size:24px;text-align:center;line-height:2.2;padding:12px 0}
+.bismillah{text-align:center;color:var(--green);font-size:23px;margin:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.hidden{display:none}
+.notice{background:#fff7df;border-right:4px solid #c5a44b;padding:12px;border-radius:9px;font-size:14px}
+footer{text-align:center;color:var(--muted);padding:25px}
+a{color:var(--green2)}
+@media(max-width:520px){header h1{font-size:34px}.verse{font-size:21px}.welcome,.panel,.item{padding:17px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>أثر طيب</h1>
+  <p>مكتبة خير ينتفع بها الناس</p>
+</header>
+<nav aria-label="أقسام المكتبة">
+  <button class="active" data-tab="home">الرئيسية</button>
+  <button data-tab="quran">القرآن الكريم</button>
+  <button data-tab="hadith">الأحاديث النبوية</button>
+  <button data-tab="adhkar">الأذكار</button>
+  <button data-tab="duas">الأدعية</button>
+</nav>
+<main>
+<section id="home" class="tab">
+  <div class="welcome">
+    <h2>مرحبًا بكم في أثر طيب</h2>
+    <p>مساحة للخير والعلم النافع، نجمع فيها ما ينفع المسلم من القرآن الكريم والسنة الصحيحة والأذكار والأدعية.</p>
+  </div>
+  <div class="panel">
+    <h2>📚 مكتبة الخير</h2>
+    <p>اختر القسم الذي تريد زيارته من القائمة أعلاه. نسأل الله أن يجعل هذا العمل خالصًا لوجهه، وأن ينفع به كل من قرأ أو نشر أو علّم.</p>
+    <p class="notice">تنبيه: نص القرآن يُحمّل من مصدر إلكتروني متخصص عند فتح قسم القرآن، لذلك يلزم الاتصال بالإنترنت. راجع النصوص والمراجع قبل اعتماد الموقع للنشر العام.</p>
+  </div>
+</section>
+
+<section id="quran" class="tab hidden">
+  <div class="panel">
+    <h2>📖 القرآن الكريم</h2>
+    <p class="sub">النص القرآني بالرسم العثماني، مع اختيار السورة وعرض آياتها.</p>
+    <select id="surahSelect" aria-label="اختر السورة"><option>جارٍ تحميل أسماء السور...</option></select>
+    <div id="quranStatus" class="sub">يتم الاتصال بمصدر النص القرآني...</div>
+    <div id="quranText"></div>
+    <p class="sub">مصدر تحميل النص: واجهة AlQuran Cloud API. يلزم الإنترنت لعرض المصحف.</p>
+  </div>
+</section>
+
+<section id="hadith" class="tab hidden">
+  <div class="panel">
+    <h2>🌿 أحاديث نبوية صحيحة</h2>
+    <div class="item">
+      <div class="verse">«إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى»</div>
+      <p><b>المصدر:</b> صحيح البخاري (1)، وصحيح مسلم (1907).</p>
+    </div>
+    <div class="item">
+      <div class="verse">«من كان يؤمن بالله واليوم الآخر فليقل خيرًا أو ليصمت»</div>
+      <p><b>المصدر:</b> صحيح البخاري (6018)، وصحيح مسلم (47).</p>
+    </div>
+    <div class="item">
+      <div class="verse">«لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه»</div>
+      <p><b>المصدر:</b> صحيح البخاري (13)، وصحيح مسلم (45).</p>
+    </div>
+    <div class="item">
+      <div class="verse">«الكلمة الطيبة صدقة»</div>
+      <p><b>المصدر:</b> صحيح البخاري (2989)، وصحيح مسلم (1009).</p>
+    </div>
+    <div class="item">
+      <div class="verse">«من دل على خير فله مثل أجر فاعله»</div>
+      <p><b>المصدر:</b> صحيح مسلم (1893).</p>
+    </div>
+    <div class="item">
+      <div class="verse">«يسروا ولا تعسروا، وبشروا ولا تنفروا»</div>
+      <p><b>المصدر:</b> صحيح البخاري (69)، وصحيح مسلم (1734).</p>
+    </div>
+  </div>
+</section>
+
+<section id="adhkar" class="tab hidden">
+  <div class="panel">
+    <h2>🌅 أذكار وأعمال يومية</h2>
+    <div class="item"><h3>سيد الاستغفار</h3><div class="verse">اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي، فاغفر لي؛ فإنه لا يغفر الذنوب إلا أنت.</div><p class="sub">يقال صباحًا، ومن قاله موقنًا به ثم مات من يومه دخل الجنة، كما في صحيح البخاري.</p></div>
+    <div class="item"><h3>ذكر بعد الصلاة</h3><div class="verse">أستغفر الله (ثلاثًا)، اللهم أنت السلام ومنك السلام، تباركت يا ذا الجلال والإكرام.</div><p class="sub">صحيح مسلم (591).</p></div>
+    <div class="item"><h3>التسبيح والتحميد والتكبير</h3><div class="verse">سبحان الله، والحمد لله، والله أكبر.</div><p class="sub">من الأذكار العظيمة، وتفاصيل أعداد الأذكار وأوقاتها تُراجع في كتب السنة المعتمدة.</p></div>
+    <div class="item"><h3>ذكر عند النوم</h3><div class="verse">باسمك اللهم أموت وأحيا.</div><p class="sub">صحيح البخاري (6324).</p></div>
+  </div>
+</section>
+
+<section id="duas" class="tab hidden">
+  <div class="panel">
+    <h2>🤲 أدعية مأثورة</h2>
+    <div class="item"><h3>دعاء جامع</h3><div class="verse">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</div><p class="sub">سورة البقرة، الآية 201.</p></div>
+    <div class="item"><h3>دعاء طلب العلم</h3><div class="verse">رَبِّ زِدْنِي عِلْمًا</div><p class="sub">سورة طه، الآية 114.</p></div>
+    <div class="item"><h3>دعاء المغفرة والرحمة</h3><div class="verse">رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ</div><p class="sub">سورة الأعراف، الآية 23.</p></div>
+    <div class="item"><h3>دعاء الثبات</h3><div class="verse">يَا مُقَلِّبَ الْقُلُوبِ، ثَبِّتْ قَلْبِي عَلَى دِينِكَ</div><p class="sub">رواه الترمذي (2140)، وصححه أهل العلم.</p></div>
+  </div>
+</section>
+</main>
+<footer>اللهم اجعل هذا العمل نافعًا، واكتب أجره لكل من ساهم فيه ونشره.</footer>
+<script>
+const tabs=[...document.querySelectorAll('.tab')], navButtons=[...document.querySelectorAll('nav button')];
+navButtons.forEach(btn=>btn.addEventListener('click',()=>{
+  navButtons.forEach(b=>b.classList.toggle('active',b===btn));
+  tabs.forEach(s=>s.classList.toggle('hidden',s.id!==btn.dataset.tab));
+  if(btn.dataset.tab==='quran'&&!window.quranLoaded) loadQuran();
+}));
+let quranData=null;
+async function loadQuran(){
+  const status=document.getElementById('quranStatus');
+  const select=document.getElementById('surahSelect');
+  const output=document.getElementById('quranText');
+  status.textContent='جارٍ تحميل المصحف...';
+  try{
+    const response=await fetch('https://api.alquran.cloud/v1/quran/quran-uthmani');
+    if(!response.ok) throw new Error('تعذر الاتصال بالمصدر');
+    const json=await response.json();
+    if(json.code!==200||!json.data||!json.data.surahs) throw new Error('صيغة البيانات غير متوقعة');
+    quranData=json.data.surahs;
+    select.innerHTML='';
+    quranData.forEach(s=>{
+      const opt=document.createElement('option');
+      opt.value=s.number; opt.textContent=s.number+'. '+s.name+' — '+s.englishName;
+      select.appendChild(opt);
+    });
+    select.addEventListener('change',renderSurah);
+    window.quranLoaded=true;
+    status.textContent='تم تحميل سور القرآن الكريم. اختر السورة من القائمة.';
+    renderSurah();
+  }catch(e){
+    status.textContent='لم نتمكن من تحميل المصحف الآن. تأكد من اتصال الإنترنت ثم أعد تحميل الصفحة. لا تعتمد على نص قرآني غير ظاهر أو غير متحقق منه.';
+  }
+}
+function renderSurah(){
+  const surah=quranData?.find(s=>s.number===Number(document.getElementById('surahSelect').value));
+  const output=document.getElementById('quranText');
+  if(!surah)return;
+  output.innerHTML='';
+  const title=document.createElement('h3');title.style.textAlign='center';title.textContent=surah.name;output.appendChild(title);
+  if(surah.number!==1&&surah.number!==9){
+    const basmala=document.createElement('div');basmala.className='bismillah';basmala.textContent='بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';output.appendChild(basmala);
+  }
+  const text=document.createElement('div');text.className='verse';
+  surah.ayahs.forEach(a=>{
+    const span=document.createElement('span');
+    span.textContent=a.text+' ۝'+a.numberInSurah+' ';
+    text.appendChild(span);
+  });
+  output.appendChild(text);
+  const note=document.createElement('p');note.className='sub';note.textContent='عدد الآيات: '+(Array.isArray(surah.ayahs)?surah.ayahs.length:surah.numberOfAyahs);output.appendChild(note);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
