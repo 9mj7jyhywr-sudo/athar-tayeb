@@ -174,5 +174,74 @@ function renderSurah(){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 </script>
+
+<script>
+(async function () {
+  try {
+    const response = await fetch('./content.json');
+    if (!response.ok) throw new Error('تعذر تحميل المحتوى');
+    const data = await response.json();
+    const posts = Array.isArray(data) ? data : data.posts;
+
+    function addPosts(sectionId, type, heading) {
+      const panel = document.querySelector('#' + sectionId + ' .panel');
+      if (!panel) return;
+
+      panel.querySelectorAll('.item').forEach(el => el.remove());
+
+      posts.filter(p => p.type === type).forEach((post, i) => {
+        const card = document.createElement('div');
+        card.className = 'item';
+
+        const number = document.createElement('p');
+        number.className = 'sub';
+        number.textContent = (i + 1) + ' من 30';
+
+        const verse = document.createElement('div');
+        verse.className = 'verse';
+        verse.textContent = type === 'hadith'
+          ? '«' + post.text + '»'
+          : post.text;
+
+        const source = document.createElement('p');
+        source.className = 'sub';
+        source.textContent = 'المصدر: ' + (post.source || '');
+
+        card.append(number, verse, source);
+        panel.appendChild(card);
+      });
+    }
+
+    addPosts('hadith', 'hadith', 'الأحاديث');
+    addPosts('duas', 'dua', 'الأدعية');
+
+    const quranPanel = document.querySelector('#quran .panel');
+    const selected = document.createElement('div');
+    const title = document.createElement('h3');
+    title.textContent = 'آيات مختارة من أثر طيب';
+    selected.appendChild(title);
+
+    posts.filter(p => p.type === 'quran').forEach((post, i) => {
+      const card = document.createElement('div');
+      card.className = 'item';
+
+      const verse = document.createElement('div');
+      verse.className = 'verse';
+      verse.textContent = post.text;
+
+      const source = document.createElement('p');
+      source.className = 'sub';
+      source.textContent = 'المصدر: ' + post.source;
+
+      card.append(verse, source);
+      selected.appendChild(card);
+    });
+
+    quranPanel.appendChild(selected);
+  } catch (error) {
+    console.error('Athar Tayeb:', error);
+  }
+})();
+</script>
 </body>
 </html>
