@@ -8,6 +8,9 @@ on:
     - cron: "0 17 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -20,52 +23,74 @@ jobs:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
           python - <<'PY'
-          import os
-          import json
-          import urllib.request
+          import os, json, urllib.request
           from datetime import datetime
           from zoneinfo import ZoneInfo
 
-          with open("content.json", encoding="utf-8") as f:
-              content = json.load(f)
+          token = os.environ.get("BOT_TOKEN")
+          if not token:
+              raise RuntimeError("Missing TELEGRAM_BOT_TOKEN")
 
-          posts = content["posts"]
-          if not posts:
-              raise Exception("No posts found")
+          with open("content.json", encoding="utf-8") as f:
+              data = json.load(f)
+
+          posts = data if isinstance(data, list) else data.get("posts", [])
+
+          if len(posts) != 90:
+              raise RuntimeError(f"Expected 90 posts, got {len(posts)}")
+
+          counts = {}
+          for p in posts:
+              counts[p.get("type")] = counts.get(p.get("type"), 0) + 1
+              if not p.get("text") or not p.get("source"):
+                  raise RuntimeError("Post missing text or source")
+
+          if counts.get("quran") != 30 or counts.get("hadith") != 30 or counts.get("dua") != 30:
+              raise RuntimeError(f"Invalid post distribution: {counts}")
 
           now = datetime.now(ZoneInfo("Asia/Riyadh"))
-          slots = {8: 0, 13: 1, 20: 2}
-          slot = slots.get(now.hour, 0)
+
+          if 7 <= now.hour <= 9:
+              slot = 0
+          elif 12 <= now.hour <= 14:
+              slot = 1
+          elif 19 <= now.hour <= 21:
+              slot = 2
+          else:
+              raise RuntimeError("Outside scheduled Riyadh posting windows")
 
           index = (now.date().toordinal() * 3 + slot) % len(posts)
           post = posts[index]
 
+          labels = {
+              "quran": "📖 آية قرآنية",
+              "hadith": "🌿 حديث نبوي",
+              "dua": "🤲 دعاء مأثور"
+          }
+
           message = (
               "🌿 أثر طيب\n\n"
-              + post["text"]
-              + "\n\n📚 المصدر: "
-              + post["source"]
+              + labels.get(post["type"], "🌱 منشور نافع")
+              + "\n\n" + post["text"]
+              + "\n\n📚 المصدر: " + post["source"]
           )
 
-          token = os.environ["BOT_TOKEN"]
-          url = f"https://api.telegram.org/bot{token}/sendMessage"
-
-          data = json.dumps({
+          payload = json.dumps({
               "chat_id": "@AtharTayeb4",
               "text": message
           }).encode("utf-8")
 
-          request = urllib.request.Request(
-              url,
-              data=data,
+          req = urllib.request.Request(
+              f"https://api.telegram.org/bot{token}/sendMessage",
+              data=payload,
               headers={"Content-Type": "application/json"}
           )
 
-          with urllib.request.urlopen(request) as response:
-              result = json.loads(response.read())
+          with urllib.request.urlopen(req, timeout=30) as response:
+              result = json.loads(response.read().decode("utf-8"))
 
           if not result.get("ok"):
-              raise Exception(result)
+              raise RuntimeError(str(result))
 
-          print("Message published successfully")
+          print("Published:", post["id"], now.isoformat())
           PY
