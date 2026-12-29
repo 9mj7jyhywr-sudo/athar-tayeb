@@ -80,14 +80,14 @@ function setCountdown(target){let sec=Math.max(0,Math.floor((target-new Date())/
 async function fetchPrayerTimes(lat,lon,name){
  const status=document.getElementById('prayerStatus');status.textContent='جارٍ جلب مواقيت الصلاة لـ'+name+'...';
  document.getElementById('locationLabel').textContent='📍 '+name;
- const d=new Date(),stamp=Math.floor(d.getTime()/1000);
+ const d=new Date(),datePath=[String(d.getDate()).padStart(2,'0'),String(d.getMonth()+1).padStart(2,'0'),d.getFullYear()].join('-');
+ // AlAdhan daily timings endpoint expects the date in DD-MM-YYYY format.
  const urls=[
-  `https://api.aladhan.com/v1/timings/${stamp}?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&method=4`,
-  `https://api.aladhan.com/v1/timings?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&method=4`
+  `https://api.aladhan.com/v1/timings/${datePath}?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&method=4`
  ];
  let lastError=null;
  for(const url of urls){try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);const r=await fetch(url,{signal:controller.signal,cache:'no-store'});clearTimeout(timer);if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.code!==200||!j.data?.timings)throw Error('Invalid prayer data');renderPrayer(j.data.timings,name);return}catch(e){lastError=e}}
- status.textContent='تعذر الاتصال بخدمة مواقيت الصلاة. جرّب مرة أخرى بعد قليل أو اختر مدينة أخرى.';
+ status.textContent='تعذر تحميل المواقيت ('+(lastError?.message||'خطأ اتصال')+'). تحقق من الإنترنت ثم أعد المحاولة.';
  console.warn('Prayer time service failed',lastError);
 }
 function locateUser(){const status=document.getElementById('prayerStatus');if(!navigator.geolocation){status.textContent='المتصفح لا يدعم تحديد الموقع؛ اختر مدينتك يدويًا.';return}status.textContent='بانتظار السماح بتحديد موقعك...';navigator.geolocation.getCurrentPosition(pos=>fetchPrayerTimes(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي'),()=>{status.textContent='لم نتمكن من تحديد موقعك. اختر مدينتك يدويًا من القائمة.'},{enableHighAccuracy:false,timeout:12000,maximumAge:300000})}
