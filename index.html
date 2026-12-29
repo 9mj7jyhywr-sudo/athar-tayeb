@@ -16,6 +16,9 @@
 .section-desc{font-size:13px;color:var(--muted);line-height:1.5}
 #sectionMenu.compact{grid-template-columns:1fr;max-width:900px;margin-top:10px}
 #sectionMenu.compact .section-card{display:none;min-height:auto;padding:10px;flex-direction:row;justify-content:flex-start}
+#sectionMenu.compact .section-card.active,#sectionMenu.compact .section-card[data-tab="home"]{display:flex}
+#sectionMenu.compact .section-card[data-tab="home"]{border-style:dashed;background:#ffffff;color:var(--g)}
+#sectionMenu.compact .section-card[data-tab="home"] .section-desc{display:none}
 #sectionMenu.compact .section-card.active{display:flex}
 #sectionMenu.compact .section-icon{width:34px;height:34px;font-size:19px;margin:0}
 #sectionMenu.compact .section-desc{display:none}
@@ -74,7 +77,19 @@ function cleanTime(v){return (v||'').split(' ')[0]}function timeToday(value,base
 function renderPrayer(data,name){prayerData=data;activeLocationName=name;document.getElementById('locationLabel').textContent='📍 '+name;const keys=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'],container=document.getElementById('prayerTimes');container.innerHTML='';keys.forEach(k=>{const el=document.createElement('div');el.className='prayer-time';const a=document.createElement('span');a.textContent=prayerNames[k];const b=document.createElement('strong');b.textContent=cleanTime(data.timings[k]);el.append(a,b);container.appendChild(el)});document.getElementById('prayerStatus').textContent='طريقة الحساب: أم القرى • التوقيت المحلي للجهاز';updateNextPrayer()}
 function updateNextPrayer(){if(!prayerData)return;const now=new Date(),keys=['Fajr','Dhuhr','Asr','Maghrib','Isha'];let upcoming=keys.map(k=>({key:k,date:timeToday(prayerData.timings[k])})).find(x=>x.date>now);if(!upcoming){document.getElementById('nextPrayerName').textContent='الفجر';const tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);setCountdown(timeToday(prayerData.timings.Fajr,tomorrow));document.getElementById('prayerStatus').textContent='مواقيت اليوم في '+activeLocationName+' • الصلاة القادمة غدًا';return}document.getElementById('nextPrayerName').textContent=prayerNames[upcoming.key];setCountdown(upcoming.date)}
 function setCountdown(target){let sec=Math.max(0,Math.floor((target-new Date())/1000));const hh=String(Math.floor(sec/3600)).padStart(2,'0'),mm=String(Math.floor(sec%3600/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');document.getElementById('prayerCountdown').textContent=hh+':'+mm+':'+ss}
-async function fetchPrayerTimes(lat,lon,name){document.getElementById('prayerStatus').textContent='جارٍ جلب مواقيت الصلاة...';try{const d=new Date(),url=`https://api.aladhan.com/v1/timings/${Math.floor(d.getTime()/1000)}?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&method=4`;const r=await fetch(url);if(!r.ok)throw Error('network');const j=await r.json();if(j.code!==200||!j.data?.timings)throw Error('data');renderPrayer(j.data.timings,name)}catch(e){document.getElementById('prayerStatus').textContent='تعذر تحميل المواقيت الآن. تحقق من الاتصال ثم اضغط تحديث موقعي.'}}
+async function fetchPrayerTimes(lat,lon,name){
+ const status=document.getElementById('prayerStatus');status.textContent='جارٍ جلب مواقيت الصلاة لـ'+name+'...';
+ document.getElementById('locationLabel').textContent='📍 '+name;
+ const d=new Date(),stamp=Math.floor(d.getTime()/1000);
+ const urls=[
+  `https://api.aladhan.com/v1/timings/${stamp}?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&method=4`,
+  `https://api.aladhan.com/v1/timings?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&method=4`
+ ];
+ let lastError=null;
+ for(const url of urls){try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);const r=await fetch(url,{signal:controller.signal,cache:'no-store'});clearTimeout(timer);if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.code!==200||!j.data?.timings)throw Error('Invalid prayer data');renderPrayer(j.data.timings,name);return}catch(e){lastError=e}}
+ status.textContent='تعذر الاتصال بخدمة مواقيت الصلاة. جرّب مرة أخرى بعد قليل أو اختر مدينة أخرى.';
+ console.warn('Prayer time service failed',lastError);
+}
 function locateUser(){const status=document.getElementById('prayerStatus');if(!navigator.geolocation){status.textContent='المتصفح لا يدعم تحديد الموقع؛ اختر مدينتك يدويًا.';return}status.textContent='بانتظار السماح بتحديد موقعك...';navigator.geolocation.getCurrentPosition(pos=>fetchPrayerTimes(pos.coords.latitude,pos.coords.longitude,'موقعك الحالي'),()=>{status.textContent='لم نتمكن من تحديد موقعك. اختر مدينتك يدويًا من القائمة.'},{enableHighAccuracy:false,timeout:12000,maximumAge:300000})}
 document.getElementById('locateButton').addEventListener('click',locateUser);document.getElementById('citySelect').addEventListener('change',e=>{if(!e.target.value)return;const [coords,name]=e.target.value.split('|'),[lat,lon]=coords.split(',').map(Number);fetchPrayerTimes(lat,lon,name)});setInterval(updateNextPrayer,1000);window.addEventListener('focus',()=>{updateClock();updateNextPrayer()});if(location.protocol==='https:'||location.hostname==='localhost')locateUser();else document.getElementById('prayerStatus').textContent='يتطلب تحديد الموقع اتصالًا آمنًا HTTPS؛ اختر مدينتك مؤقتًا.';
 
